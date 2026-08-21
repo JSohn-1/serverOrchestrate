@@ -1,0 +1,236 @@
+openapi: 3.2.0
+
+info:
+  title: Server Manager
+  description: API for managing servers.
+  version: 0.0.1
+  contact:
+    name: Jacob Sohn
+    url: https://github.com/
+    email: jacobsohn07@gmail.com
+  license:
+    name: GNU General Public License v3.0 or later
+    identifier: GPL-3.0-or-later
+
+paths:
+
+  /whoami:
+    get:
+      operationId: getCurrentUser
+      summary: Get the current authenticated identity
+      security:
+        - OAuth2: []
+        - agentAuth: []
+      responses:
+        '200':
+          description: The authenticated identity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identity'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /servers:
+    get:
+      operationId: getServers
+      summary: List servers
+      security:
+        - OAuth2: []
+      responses:
+        '200':
+          description: A list of servers.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServerInfo'
+
+    post:
+      operationId: createServer
+      summary: Create a server
+      security:
+        - OAuth2: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateServerRequest'
+      responses:
+        '201':
+          description: Server created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateServerResponse'
+
+  /servers/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+
+    get:
+      operationId: getServer
+      summary: Get a server
+      security:
+        - OAuth2: []
+      responses:
+        '200':
+          description: The requested server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerInfo'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      operationId: patchServer
+      summary: Update a server
+      security:
+        - OAuth2: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServerPatch'
+      responses:
+        '200':
+          description: Updated server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerInfo'
+
+    delete:
+      operationId: deleteServer
+      summary: Delete a server
+      security:
+        - OAuth2: []
+      responses:
+        '204':
+          description: Server deleted.
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+
+  securitySchemes:
+
+    OAuth2:
+      type: oauth2
+      description: OAuth 2.0 authorization code flow with PKCE.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://my-dev-instance-1i0sql.us1.zitadel.cloud/oauth/v2/authorize
+          tokenUrl: https://my-dev-instance-1i0sql.us1.zitadel.cloud/oauth/v2/token
+          scopes:
+            openid: Authenticate the user
+
+    agentAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key used by agents installed on managed servers.
+
+  schemas:
+
+    Identity:
+      type: object
+      required:
+        - type
+        - id
+      properties:
+        type:
+          type: string
+          enum:
+            - user
+            - agent
+        id:
+          type: string
+        username:
+          type: string
+        serverId:
+          type: string
+
+    ServerInfo:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+
+    CreateServerRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+
+    CreateServerResponse:
+      type: object
+      required:
+        - server
+        - agentKey
+      properties:
+        server:
+          $ref: '#/components/schemas/ServerInfo'
+        agentKey:
+          type: string
+
+    ServerPatch:
+      type: object
+      properties:
+        name:
+          type: string
+
+    Error:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+
+    ErrorDetail:
+      type: object
+      required:
+        - reason
+      properties:
+        field:
+          type: string
+        reason:
+          type: string
+        message:
+          type: string
+
+  responses:
+
+    Unauthorized:
+      description: Authentication is required or the provided credentials are invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: The requested resource was not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

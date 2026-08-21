@@ -1,0 +1,7 @@
+.env
+
+/supervisor/server
+/supervisor/api/*
+/supervisor/ent/*
+!/supervisor/ent/schema
+!/supervisor/ent/schema/*
