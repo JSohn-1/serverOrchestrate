@@ -17,6 +17,9 @@ func (Server) Fields() []ent.Field {
 		field.UUID("id", uuid.UUID{}).
 			Default(uuid.New),
 		field.String("name"),
+		field.String("hashed_api_key").
+			Unique().
+			Sensitive(),
 		field.Time("created_at").
 			Default(time.Now),
 	}
