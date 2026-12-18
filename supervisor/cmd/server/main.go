@@ -34,7 +34,10 @@ func main() {
 
 	h := handler.New(db)
 
-	securityHandler := security.New()
+	securityHandler, err := security.New(ctx, db)
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	httpServer, err := api.NewServer(
 		h,

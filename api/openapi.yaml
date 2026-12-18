@@ -86,6 +86,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServerInfo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -107,6 +109,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServerInfo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     delete:
       operationId: deleteServer
@@ -116,6 +122,8 @@ paths:
       responses:
         '204':
           description: Server deleted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -164,13 +172,10 @@ components:
       required:
         - id
         - name
-        - hashed_api_key 
       properties:
         id:
           type: string
         name:
-          type: string
-        hashed_api_key:
           type: string
 
     CreateServerRequest:
@@ -228,6 +233,13 @@ components:
           type: string
 
   responses:
+
+    BadRequest:
+      description: The request is invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
 
     Unauthorized:
       description: Authentication is required or the provided credentials are invalid.
